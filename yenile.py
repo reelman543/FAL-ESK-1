@@ -4,12 +4,18 @@ import os
 import re
 import time
 import urllib.request
+import urllib.error
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
 ID_PATTERN = re.compile(r"[A-Za-z0-9_.-]+")
+
+
+class ResolutionError(ValueError):
+    """Yayın adresi doğrulanamadığında güvenli açıklama."""
+
 
 
 def read_channels(path):
@@ -38,9 +44,9 @@ def resolve(url):
         mime = response.headers.get_content_type()
     parsed = urlsplit(final)
     if parsed.scheme not in ("http", "https") or not parsed.netloc or any(c in final for c in '\r\n'):
-        raise ValueError("Geçersiz yönlendirme.")
+        raise ResolutionError("Geçersiz yönlendirme.")
     if not (parsed.path.lower().endswith(".m3u8") or mime in ("application/vnd.apple.mpegurl", "application/x-mpegurl")):
-        raise ValueError("M3U8 yönlendirmesi bulunamadı.")
+        raise ResolutionError("Son adres M3U8 olarak doğrulanamadı.")
     return final
 
 
@@ -61,20 +67,31 @@ def update(config, output):
     previous = old_entries(output)
     lines = ["#EXTM3U"]
     failures = 0
+    successes = 0
     for channel in channels:
         if not channel.get("enabled", True):
             continue
         ident = channel["id"]
         try:
             url = resolve(channel["url"])
+            successes += 1
             print(f"{ident}: güncellendi", flush=True)
         except Exception as exc:
             failures += 1
             url = previous.get(ident)
-            print(f"{ident}: hata ({type(exc).__name__}); " + ("eski adres korundu" if url else "listeye eklenmedi"), flush=True)
+            if isinstance(exc, ResolutionError):
+                reason = str(exc)
+            elif isinstance(exc, urllib.error.HTTPError):
+                reason = f"HTTP {exc.code}"
+            else:
+                reason = type(exc).__name__
+            message = f"{ident}: {reason}; " + ("eski adres korundu" if url else "listeye eklenmedi")
+            print(message, flush=True)
+            if os.environ.get("GITHUB_ACTIONS") == "true":
+                print(f"::warning::{message}", flush=True)
         if url:
             lines.extend([f'#EXTINF:-1 tvg-id="{ident}",{channel["name"]}', url])
-    if len(lines) == 1 and any(c.get("enabled", True) for c in channels):
+    if successes == 0 and any(c.get("enabled", True) for c in channels):
         raise RuntimeError("Hiçbir yayın alınamadı. Mevcut liste değiştirilmedi.")
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(output.suffix + ".tmp")
@@ -98,7 +115,7 @@ def main():
                 failures = update(args.config, args.output)
                 print(datetime.now(timezone.utc).isoformat(), "Liste yazıldı.", flush=True)
                 if not args.watch:
-                    return 0 if failures == 0 else 1
+                    return 0
             except Exception as exc:
                 print(f"Güncelleme başarısız: {type(exc).__name__}", flush=True)
                 if not args.watch:
