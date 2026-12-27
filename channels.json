@@ -1,14 +1,27 @@
 [
   {
     "id": "kanal1",
-    "name": "Kanal 1",
+    "name": "24 TV",
     "url": "https://xbyte.lxi.be/vavo.php?ID=1998168122",
     "enabled": true
   },
   {
     "id": "kanal2",
-    "name": "Kanal 2",
-    "url": "https://example.com/kanal2",
-    "enabled": false
+    "name": "FX",
+    "url": "https://xbyte.lxi.be/vavo.php?ID=4017734592",
+    "enabled": true
+  },
+  {
+    "id": "kanal3",
+    "name": "EUROSPORT 1",
+    "url": "https://xbyte.lxi.be/vavo.php?ID=2078862937",
+     "enabled": true
+  },
+  {  
+    "id": "kanal4",
+    "name": "EUROSPORT 2" ,
+    "url": "https://xbyte.lxi.be/vavo.php?ID=4117227962",
+    "enabled": true
   }
+
 ]
