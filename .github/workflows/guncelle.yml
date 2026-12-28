@@ -3,7 +3,7 @@ name: M3U listesini güncelle
 on:
   workflow_dispatch:
   schedule:
-    - cron: '3,33 * * * *'
+    - cron: '7,27,47 * * * *'
 
 permissions:
   contents: write
