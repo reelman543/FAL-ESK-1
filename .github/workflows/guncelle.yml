@@ -2,6 +2,8 @@ name: M3U listesini güncelle
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '7,27,47 * * * *'
 
 permissions:
   contents: write
@@ -13,46 +15,24 @@ concurrency:
 jobs:
   guncelle:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v7
-
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-
       - name: Listeyi oluştur
         id: generate
         run: |
           python yenile.py
-
       - name: Listeyi kaydet
         if: always() && steps.generate.outcome != 'skipped'
         run: |
           if git diff --quiet -- kanallar.m3u; then
             echo "Değişiklik yok."
-          else
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add kanallar.m3u
-            git commit -m "M3U listesini güncelle"
-            git push
+            exit 0
           fi
-
-  tekrar:
-    needs: guncelle
-    if: always()
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: 50 dakika bekle
-        run: sleep 3000
-
-      - name: Workflow'u yeniden başlat
-        env:
-          GH_TOKEN: ${{ secrets.M3U_DISPATCH_TOKEN }}
-          REPO: ${{ github.repository }}
-        run: |
-          gh workflow run guncelle.yml \
-            --repo "$REPO" \
-            --ref main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kanallar.m3u
+          git commit -m "M3U listesini güncelle"
+          git push
