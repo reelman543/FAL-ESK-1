@@ -1,8 +1,8 @@
 [
   {
     "id": "kanal1",
-    "name": "24 TV",
-    "url": "https://xbyte.lxi.be/vavo.php?ID=1998168122",
+    "name": "FX",
+    "url": "https://xbyte.lxi.be/vavo.php?ID=1561495319",
     "enabled": true
   },
   {
@@ -13,15 +13,47 @@
   },
   {
     "id": "kanal3",
+    "name": "BEIN SPORT-1",
+    "url": "https://xbyte.lxi.be/vavo.php?ID=300113394",
+     "enabled": true
+  },
+  {
+    "id": "kanal4",
+    "name": "BEIN SPORT-2",
+    "url": "https://xbyte.lxi.be/vavo.php?ID=3694662475",
+     "enabled": true
+  },
+  {
+    "id": "kanal5",
+    "name": "BEIN SPORT-3",
+    "url": "https://xbyte.lxi.be/vavo.php?ID=3410167560",
+     "enabled": true
+  },
+  {
+    "id": "kanal6",
+    "name": "BEIN SPORT-4",
+    "url": "https://xbyte.lxi.be/vavo.php?ID=2938268353",
+     "enabled": true
+  },
+  {
+    "id": "kanal7",
+    "name": "BEIN SPORT-5",
+    "url": "https://xbyte.lxi.be/vavo.php?ID=4000315601",
+     "enabled": true
+  },
+
+  {
+    "id": "kanal8",
     "name": "EUROSPORT 1",
     "url": "https://xbyte.lxi.be/vavo.php?ID=2078862937",
      "enabled": true
   },
   {  
-    "id": "kanal4",
+    "id": "kanal9",
     "name": "EUROSPORT 2" ,
     "url": "https://xbyte.lxi.be/vavo.php?ID=4117227962",
     "enabled": true
   }
 
 ]
+
