@@ -3,7 +3,7 @@ name: M3U listesini güncelle
 on:
   workflow_dispatch:
   schedule:
-    - cron: '7,27,47 * * * *'
+    - cron: '7,17,27,37,47,57 * * * *'
 
 permissions:
   contents: write
@@ -16,16 +16,34 @@ jobs:
   guncelle:
     runs-on: ubuntu-latest
     steps:
+      - name: Yenileme zamanını belirle
+        id: timing
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          slot=$(( ($(date -u +%s) - 420) / 600 ))
+          if (( slot % 5 == 0 )); then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v7
+        if: steps.timing.outputs.run == 'true'
       - uses: actions/setup-python@v7
+        if: steps.timing.outputs.run == 'true'
         with:
           python-version: '3.12'
       - name: Listeyi oluştur
+        if: steps.timing.outputs.run == 'true'
         id: generate
         run: |
           python yenile.py
       - name: Listeyi kaydet
-        if: always() && steps.generate.outcome != 'skipped'
+        if: always() && (steps.generate.outcome == 'success' || steps.generate.outcome == 'failure')
         run: |
           if git diff --quiet -- kanallar.m3u; then
             echo "Değişiklik yok."
